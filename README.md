@@ -6,7 +6,7 @@ The study examines whether large language models (LLMs) preserve the socioeconom
 
 ## Preregistration
 
-The main study was preregistered on 21 September 2026 at 22:35 Pacific Time (22 September, 13:35 Singapore time), following technical pilots but before full-sample prediction collection began:
+The main study was preregistered on 21 September 2026 at 22:35 Pacific Time, following technical pilots but before full-sample prediction collection began:
 
 https://aspredicted.org/sf62bj.pdf
 
@@ -49,7 +49,7 @@ Each model received the same respondent profile and was asked to predict the res
 
 ### `1_WVS_prepare.ipynb`
 
-Prepares the WVS Wave 7 data, constructs respondent profiles, defines the common analysis sample, and creates the input file used for LLM prediction. Happiness and life satisfaction are excluded. The actual profiles contain up to 21 survey variables and country; 25 of the 46 candidate survey variables were entirely missing. WVS interview and locally generated row identifiers are not included in model prompts.
+Prepares the WVS Wave 7 data, constructs respondent profiles, defines the common analysis sample, and creates the input file used for LLM prediction. Happiness and life satisfaction are excluded. The actual profiles contain up to 21 survey variables and country, as documented in Supplementary Appendix A. The original preparation code retrieves survey items by their original Q names. Twenty-five additional candidate items were stored under P-suffixed names (e.g. Q47P) in the inverted source CSV and were therefore not retrieved; this was a column-naming issue, not respondent nonresponse. The original preparation procedure is retained to reproduce the profiles actually used in the study. WVS interview and locally generated row identifiers are not included in model prompts.
 
 ### `2_WVS_predict.ipynb`
 
