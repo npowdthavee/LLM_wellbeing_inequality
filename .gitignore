@@ -20,3 +20,13 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Generated data and archives outside the usual output directory
+*.csv
+*.tsv
+*.parquet
+*.sav
+*.dta
+*.jsonl
+*.zip
+*.xlsx
