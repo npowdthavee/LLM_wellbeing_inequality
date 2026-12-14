@@ -114,7 +114,7 @@ Run only the new, self-contained Table S10 code cell at the end of Notebook 5, u
 - `output/full_wvs/analysis_locked/00_frozen_analysis_dataset.csv` (Notebook 3)
 - `output/full_wvs/non_llm_benchmarks_exact_inputs/02_OOF_predictions_OLS_Lasso.csv` (Notebook 5)
 
-The cell checks respondent-ID alignment, country, income and observed life satisfaction, and the completeness and range of predictions. It saves `SMR_paired_slope_contrasts.csv` in `output/full_wvs/non_llm_benchmarks_exact_inputs/`. The 12 LLM-minus-OLS and LLM-minus-Lasso rows reproduce Table S10; the six LLM-minus-human rows provide a cross-check against the primary slope contrasts. No API calls or model refits are required when the original inputs are available. Adjust the input paths in the cell if necessary.
+The cell checks respondent-ID alignment, country, income and observed life satisfaction, and the completeness and range of predictions. It saves `SMR_paired_slope_contrasts.csv` in `output/full_wvs/non_llm_benchmarks_exact_inputs/`. The 12 LLM-minus-OLS and LLM-minus-Lasso rows reproduce Table S10; the six LLM-minus-human rows provide a cross-check against the primary slope contrasts. No API calls or model refits are required when the original inputs are available. Adjust the input paths in the cell if necessary. The aggregate reference results (no respondent-level records) are included as [`SMR_paired_slope_contrasts.csv`](SMR_paired_slope_contrasts.csv) at the repository root.
 
 ### Other reproduction notes
 
