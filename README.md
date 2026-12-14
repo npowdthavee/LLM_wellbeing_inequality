@@ -1,8 +1,8 @@
-# How Large Language Models Represent Human Heterogeneity: Evidence from Synthetic Well-Being Data
+# Evaluating Second-Moment Fidelity in Synthetic Survey Data: Evidence from Large Language Models
 
-Replication code for **How Large Language Models Represent Human Heterogeneity: Evidence from Synthetic Well-Being Data**.
+Replication code for **Evaluating Second-Moment Fidelity in Synthetic Survey Data: Evidence from Large Language Models**.
 
-The study examines whether large language models (LLMs) preserve the socioeconomic structure of human well-being heterogeneity even when their predicted responses are substantially less dispersed than human responses. The main analyses use World Values Survey (WVS) Wave 7 data and compare observed life satisfaction with respondent-level predictions from six LLMs.
+The study develops an evaluation of second-moment fidelity in synthetic survey data that separates the level of within-group dispersion from its shape across groups. It combines source-specific normalized dispersion profiles, paired country-cluster inference, and supervised point-prediction benchmarks motivated by the law of total variance. The empirical application compares observed life satisfaction for 93,901 World Values Survey (WVS) Wave 7 respondents with predictions from six LLMs. OLS and Lasso trained on the same respondent information serve as diagnostic reference models, not as an identification strategy for the contribution of observed characteristics.
 
 ## Preregistration
 
@@ -20,7 +20,7 @@ https://aspredicted.org/5hg8ba.pdf
 
 The original mechanism registration specified linear raw-SD gradients for the counterfactual income sweep and income ablation. Normalization and sampling weights were additional methodological decisions. Notebook 6 reports both normalized and raw-SD results. Mean-slope inference, quadratic curvature, endpoint-to-minimum ratio, and Gemini and DeepSeek income-ablation replications are additional analyses.
 
-Additional country-structure and weighting checks, country-level gradient fidelity, generalisation beyond income, OLS/Lasso benchmarks, pooled accuracy measures (as distinct from the originally specified income-specific MAE comparison), flat-profile RMSD and Iraq-exclusion sensitivity are later supporting or exploratory analyses. Variance and IQR are additional descriptive inequality measures.
+Additional country-structure and weighting checks, country-level gradient fidelity, generalisation beyond income, OLS/Lasso benchmarks, paired LLM-minus-OLS and LLM-minus-Lasso slope contrasts (Section 4.3; Table S10), pooled accuracy measures (as distinct from the originally specified income-specific MAE comparison), flat-profile RMSD and Iraq-exclusion sensitivity are later supporting or exploratory analyses. Variance and IQR are additional descriptive inequality measures. The new paired benchmark contrasts are explicitly exploratory and were not preregistered.
 
 ## Data
 
@@ -76,7 +76,9 @@ Extends the scale-normalised heterogeneity analysis to employment status, educat
 
 ### `5_WVS_OLS_Lasso_NonLLM_Benchmark.ipynb`
 
-Implements the post-preregistration supervised benchmark using five-fold out-of-fold OLS and Lasso predictions trained on observed WVS life satisfaction. The notebook compares overall dispersion compression and normalized income-dispersion structural fidelity with the human benchmark and the six LLMs. The integer-rounded OLS/Lasso sensitivity is included (Table S4). These models are diagnostic benchmarks rather than directly comparable zero-shot substitutes because they are trained on observed life-satisfaction outcomes from the study sample.
+Implements the post-preregistration supervised benchmark (Section 3.6) using five-fold out-of-fold OLS and Lasso predictions trained on observed WVS life satisfaction. The notebook compares overall dispersion compression and normalized income-dispersion structural fidelity with the human benchmark and the six LLMs. The integer-rounded OLS/Lasso sensitivity is included (Table S4). These models are diagnostic benchmarks rather than directly comparable zero-shot substitutes because they are trained on observed life-satisfaction outcomes from the study sample.
+
+The appended **Additional exploratory paired slope contrasts (Table S10)** section reproduces the comparisons in Section 4.3. It uses 1,000 paired country-cluster bootstrap draws (seed 20260923), shared across all sources, with fixed full-sample human income-group shares and an equally weighted linear slope across the ten normalized income-group SDs. The reported 95% percentile intervals are pointwise, unadjusted for multiple comparisons, and conditional on the saved out-of-fold predictions; models are not refitted within bootstrap draws. The full output also includes LLM-minus-human contrasts for comparison.
 
 ### `6_WVS_Multimodel_Mechanism_Income_Ablation.ipynb`
 
@@ -100,10 +102,21 @@ Run from the repository root in numerical order, using the original saved predic
 2. `2_WVS_predict.ipynb` separately for each model
 3. `3_WVS_Human_LLM_Analysis.ipynb`
 4. `4_WVS_Generalization_Other_Characteristics.ipynb`
-5. `5_WVS_OLS_Lasso_NonLLM_Benchmark.ipynb`
+5. `5_WVS_OLS_Lasso_NonLLM_Benchmark.ipynb` (includes the additional paired contrasts for Table S10)
 6. `6_WVS_Multimodel_Mechanism_Income_Ablation.ipynb`
 7. `7_SSCR_Additional_Robustness.ipynb`
 8. `8_BDS_Prespecified_Robustness.ipynb` (requires Notebook 3's frozen dataset)
+
+### Reproducing Table S10 without refitting models
+
+Run only the new, self-contained Table S10 code cell at the end of Notebook 5, using the original saved files:
+
+- `output/full_wvs/analysis_locked/00_frozen_analysis_dataset.csv` (Notebook 3)
+- `output/full_wvs/non_llm_benchmarks_exact_inputs/02_OOF_predictions_OLS_Lasso.csv` (Notebook 5)
+
+The cell checks respondent-ID alignment, country, income and observed life satisfaction, and the completeness and range of predictions. It saves `SMR_paired_slope_contrasts.csv` in `output/full_wvs/non_llm_benchmarks_exact_inputs/`. The 12 LLM-minus-OLS and LLM-minus-Lasso rows reproduce Table S10; the six LLM-minus-human rows provide a cross-check against the primary slope contrasts. No API calls or model refits are required when the original inputs are available. Adjust the input paths in the cell if necessary.
+
+### Other reproduction notes
 
 Notebook 6 reuses original observed-income predictions from Notebook 2 and the frozen Claude mechanism outputs when those files are present. The original frozen Claude file `output/full_wvs/mechanism_claude/claude_mechanism_predictions_N2000.csv` and the Gemini and DeepSeek no-income files (`gemini_no_income_N2000.csv` and `deepseek_no_income_N2000.csv` in the same directory) must be available for exact replication. The original six model predictions must also be available under `output/full_wvs/predictions/`. Notebook 6 does not reconstruct the original historical Claude API calls. Notebook 7 reads the saved original respondent-level data and predictions and the outputs from Notebooks 3 and 5. It creates CSV outputs under `output/full_wvs/sscr_additional_robustness/` and figure files under the same directory.
 
@@ -114,13 +127,15 @@ The paper distinguishes between two aspects of distributional fidelity:
 - **Scale fidelity:** whether a model reproduces the overall amount of human dispersion.
 - **Structural fidelity:** whether it reproduces where relatively greater and lower dispersion occurs across social groups.
 
-To study structural fidelity independently of overall compression, within-group standard deviations are normalised by each source's own weighted-average standard deviation, using fixed human group shares as weights.
+To study structural fidelity independently of overall compression, within-group standard deviations are normalised by each source's own weighted-average standard deviation, using fixed human group shares as weights. Section 2 of the manuscript sets out the level–shape distinction and the global profile equality test. The law of total variance motivates the supervised comparison: a true conditional-mean predictor lacks the within-profile variance component, but arbitrary point predictors and stochastic LLM outputs need not exhibit compression. The linear supervised benchmarks are empirical references for the same information set, not estimates of the unique dispersion structure implied by those characteristics.
 
 With one generated prediction per respondent profile, the observed dispersion combines systematic differences across heterogeneous profiles with any stochastic variation in the individual generation; these components cannot be separated without repeated predictions for the same profiles. Provider-default generation settings were not harmonized.
 
 ## Reproducibility
 
-The notebooks contain the data-processing, prompting, prediction, primary-analysis, exploratory-analysis, supervised-benchmark, mechanism-analysis, and BD&S supplementary-check code used for the paper. Stored execution outputs have been removed from the repository copies; code and markdown cells are retained. Because the WVS microdata, model outputs, and API credentials are subject to their respective access, licensing, or cost constraints, they are not included in the repository. Do not commit respondent-level data, profiles, prediction files, generated archives or credentials. Exact numerical reproduction requires access to the original local input and prediction files; newly generated predictions are not a substitute for the historical predictions.
+The notebooks contain the data-processing, prompting, prediction, primary-analysis, exploratory-analysis, supervised-benchmark, mechanism-analysis, and supplementary-check code used for the paper, including the new Table S10 comparisons. Legacy notebook filenames are retained so existing reproduction paths continue to work. Stored execution outputs have been removed from the repository copies; code and markdown cells are retained.
+
+WVS Wave 7 v6.0.0 microdata are obtainable from the World Values Survey Association and are not redistributed here. Respondent-level profiles, historical LLM predictions, out-of-fold benchmark predictions and API credentials are not included in the public repository. Exact numerical reproduction requires the original local input and saved prediction files; fresh API calls are not an exact substitute for historical predictions. Before acceptance, permanent archiving and access arrangements for code and shareable replication materials will be established, subject to WVS data-use conditions and other applicable restrictions. The permissibility of public deposit of historical predictions and derived analytical data has not yet been established; where public deposit is not permitted, access arrangements will be specified in consultation with the journal. Do not commit respondent-level data, profiles, prediction files, generated archives or credentials.
 
 ## Citation
 
